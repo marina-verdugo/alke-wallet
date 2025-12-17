@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Movimientos</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+</head>
+<body class="container mt-5">
+
+<h1>Últimos Movimientos</h1>
+
+<div class="alert alert-info">
+  Saldo disponible: <strong id="saldo"></strong>
+</div>
+
+<select id="filter" class="form-control mb-3">
+  <option value="all">Todos</option>
+  <option value="deposit">Depósitos</option>
+  <option value="transfer">Transferencias</option>
+</select>
+
+<ul id="list" class="list-group mb-4"></ul>
+
+<button class="btn btn-secondary" onclick="location.href='menu.html'">⬅ Volver</button>
+
+<script>
+let balance = Number(localStorage.getItem("balance")) || 100000;
+document.getElementById("saldo").innerText =
+  "$" + balance.toLocaleString("es-CL");
+
+let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+function show(filter){
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  if(transactions.length === 0){
+    list.innerHTML = "<li class='list-group-item text-muted'>No hay movimientos</li>";
+    return;
+  }
+
+  transactions.forEach(t => {
+    if(filter === "all" || t.type === filter){
+      list.innerHTML += `
+        <li class="list-group-item">
+          <strong>${t.type === "deposit" ? "Depósito" : "Transferencia"}</strong>
+          - $${t.amount.toLocaleString("es-CL")}
+          <span class="float-right text-muted">${t.date}</span>
+        </li>`;
+    }
+  });
+}
+
+document.getElementById("filter").addEventListener("change", e => {
+  show(e.target.value);
+});
+
+show("all");
+</script>
+
+</body>
+</html>

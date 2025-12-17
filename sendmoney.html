@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Enviar Dinero</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+</head>
+<body class="container mt-5">
+
+<h1>Enviar Dinero</h1>
+
+<input type="number" id="amount" class="form-control mb-3" placeholder="Monto a enviar">
+
+<button class="btn btn-primary" onclick="enviar()">Enviar</button>
+<button class="btn btn-secondary ml-2" onclick="location.href='menu.html'">Volver</button>
+
+<script>
+function enviar(){
+  let amount = Number(document.getElementById("amount").value);
+  let balance = Number(localStorage.getItem("balance")) || 100000;
+
+  if(amount <= 0 || amount > balance){
+    alert("Monto inválido o saldo insuficiente");
+    return;
+  }
+
+  balance -= amount;
+  localStorage.setItem("balance", balance);
+
+  let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+  transactions.push({
+    type: "transfer",
+    amount: amount,
+    date: new Date().toLocaleString("es-CL")
+  });
+  localStorage.setItem("transactions", JSON.stringify(transactions));
+
+  alert("Transferencia realizada");
+  window.location.href = "transactions.html";
+}
+</script>
+
+</body>
+</html>
